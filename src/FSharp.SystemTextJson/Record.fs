@@ -150,6 +150,9 @@ type JsonRecordConverter<'T> internal (options: JsonSerializerOptions, fsOptions
         |> Array.iteri (fun i field ->
             match field.DefaultValue with
             | ValueSome v -> arr[i] <- v
+            | ValueNone when field.Ignore && field.Type.IsValueType ->
+                // Box default(T) without invoking a struct's parameterless constructor.
+                arr[i] <- Array.CreateInstance(field.Type, 1).GetValue(0)
             | ValueNone -> ()
         )
         arr

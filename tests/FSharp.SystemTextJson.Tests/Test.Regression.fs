@@ -219,3 +219,17 @@ module ``Regression #204`` =
 [<Fact>]
 let ``regression #204`` () =
     Assert.Equal("""{"Field":"Case2"}""", ``Regression #204``.actual ())
+
+module ``Regression #217`` =
+    type Record =
+        { Id: string
+          [<JsonIgnore>]
+          Count: int
+          Name: string }
+
+    [<Fact>]
+    let ``deserialize an ignored value type field with its default value`` () =
+        let options = JsonFSharpOptions().ToJsonSerializerOptions()
+        let expected = { Id = "1"; Count = 0; Name = "n" }
+        Assert.Equal(expected, JsonSerializer.Deserialize("""{"Id":"1","Name":"n"}""", options))
+        Assert.Equal(expected, JsonSerializer.Deserialize("""{"Id":"1","Count":42,"Name":"n"}""", options))
