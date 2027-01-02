@@ -126,7 +126,7 @@ type JsonRecordConverter<'T> internal (options: JsonSerializerOptions, fsOptions
         |> Array.mapi (fun i p -> RecordField(fsOptions, options, i, p, fieldOrderIndices))
 
     let fieldProps =
-        if fsOptions.IncludeRecordProperties then
+        if allProps.Length > fields.Length then
             allProps |> Array.take fields.Length
         else
             allProps

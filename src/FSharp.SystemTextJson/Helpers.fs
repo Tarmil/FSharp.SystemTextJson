@@ -89,6 +89,9 @@ let isClass ty =
     && not (FSharpType.IsRecord(ty, true))
     && not (FSharpType.IsTuple(ty))
 
+let defaultOf (ty: Type) =
+    if ty.IsValueType then Activator.CreateInstance(ty) else null
+
 /// If null is a valid JSON representation for ty,
 /// then return ValueSome with the value represented by null,
 /// else return ValueNone.
@@ -106,7 +109,7 @@ let rec tryGetNullValue (fsOptions: JsonFSharpOptionsRecord) (ty: Type) : obj vo
         tryGetNullValue fsOptions (ty.GetGenericArguments()[0])
         |> ValueOption.map (fun x -> FSharpValue.MakeUnion(FSharpType.GetUnionCases(ty, true)[1], [| x |], true))
     elif fsOptions.AllowNullFields && isClass ty then
-        ValueSome(if ty.IsValueType then Activator.CreateInstance(ty) else null)
+        ValueSome(defaultOf ty)
     else
         match tryGetUnwrappedSingleCaseField (fsOptions, ty) with
         | true, _, field ->
@@ -198,6 +201,8 @@ type FieldHelper
         if isSkippableWrapperType || isValueOptionType ty then
             let case = FSharpType.GetUnionCases(ty)[0]
             ValueSome(FSharpValue.MakeUnion(case, [||]))
+        elif ty.IsValueType then
+            ValueSome(defaultOf ty)
         else
             ValueNone
 
