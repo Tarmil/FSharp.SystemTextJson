@@ -314,17 +314,20 @@ module NonStruct =
     type IgnoreField =
         { unignoredX: int
           [<JsonIgnore>]
-          ignoredY: string }
+          ignoredY: string
+          [<JsonIgnore>]
+          ignoredZ: int }
 
     [<Fact>]
     let ``deserialize with JsonIgnore`` () =
         let actual =
             JsonSerializer.Deserialize("""{"unignoredX":1,"ignoredY":"test"}""", options)
-        Assert.Equal({ unignoredX = 1; ignoredY = null }, actual)
+        Assert.Equal({ unignoredX = 1; ignoredY = null; ignoredZ = 0 }, actual)
 
     [<Fact>]
     let ``serialize with JsonIgnore`` () =
-        let actual = JsonSerializer.Serialize({ unignoredX = 1; ignoredY = "b" }, options)
+        let actual =
+            JsonSerializer.Serialize({ unignoredX = 1; ignoredY = "b"; ignoredZ = 2 }, options)
         Assert.Equal("""{"unignoredX":1}""", actual)
 
     let ignoreNullOptions =
@@ -818,17 +821,20 @@ module Struct =
     type IgnoreField =
         { unignoredX: int
           [<JsonIgnore>]
-          ignoredY: string }
+          ignoredY: string
+          [<JsonIgnore>]
+          ignoredZ: int }
 
     [<Fact>]
     let ``deserialize with JsonIgnore`` () =
         let actual =
             JsonSerializer.Deserialize("""{"unignoredX":1,"ignoredY":"test"}""", options)
-        Assert.Equal({ unignoredX = 1; ignoredY = null }, actual)
+        Assert.Equal({ unignoredX = 1; ignoredY = null; ignoredZ = 0 }, actual)
 
     [<Fact>]
     let ``serialize with JsonIgnore`` () =
-        let actual = JsonSerializer.Serialize({ unignoredX = 1; ignoredY = "b" }, options)
+        let actual =
+            JsonSerializer.Serialize({ unignoredX = 1; ignoredY = "b"; ignoredZ = 2 }, options)
         Assert.Equal("""{"unignoredX":1}""", actual)
 
     let ignoreNullOptions =
